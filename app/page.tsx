@@ -11,6 +11,7 @@ export default function Home() {
   const [isActive, setIsActive] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number>(10);
   const [tabsOpened, setTabsOpened] = useState<number>(0);
+  const [simulateNewUser, setSimulateNewUser] = useState(true);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const countdownRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -29,7 +30,20 @@ export default function Home() {
     setTabsOpened(0);
     
     intervalRef.current = setInterval(() => {
-      window.open(finalUrl, "_blank", "noopener,noreferrer");
+      let urlToOpen = finalUrl;
+      
+      if (simulateNewUser) {
+        try {
+          const urlObj = new URL(finalUrl);
+          // Append a unique random string to bypass caching and look like a new visit
+          urlObj.searchParams.set("_session", Math.random().toString(36).substring(2, 15) + Date.now().toString(36));
+          urlToOpen = urlObj.toString();
+        } catch (e) {
+          // Fallback if URL parsing fails
+        }
+      }
+
+      window.open(urlToOpen, "_blank", "noopener,noreferrer");
       setTabsOpened((prev) => prev + 1);
       
       setTimeLeft(10);
@@ -90,6 +104,23 @@ export default function Home() {
               disabled={isActive}
               className="h-12 text-base transition-all duration-200 focus-visible:ring-primary/30 border-zinc-300 dark:border-zinc-700"
             />
+          </div>
+
+          <div className="flex items-center space-x-2 pt-2">
+            <input
+              type="checkbox"
+              id="simulate"
+              checked={simulateNewUser}
+              onChange={(e) => setSimulateNewUser(e.target.checked)}
+              disabled={isActive}
+              className="w-4 h-4 rounded border-zinc-300 text-primary focus:ring-primary/30"
+            />
+            <label
+              htmlFor="simulate"
+              className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-zinc-600 dark:text-zinc-400 cursor-pointer"
+            >
+              Simulate New Visitor (Bypass Cache)
+            </label>
           </div>
 
           {isActive && (
